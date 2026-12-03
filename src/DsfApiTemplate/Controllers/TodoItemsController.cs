@@ -130,7 +130,7 @@ public class TodoItemsController(AppDbContext db, ICurrentCaller caller) : ApiCo
 
     private static string ETagFor(TodoItem item) => $"\"{item.Version}\"";
 
-    private string RequestedVersion() => HttpContext.GetRequestedApiVersion()?.ToString() ?? "1";
+    private string RequestedVersion() => HttpContext.RequestedApiVersion?.ToString() ?? "1";
 
     private ObjectResult NotFoundProblem() =>
         ApiProblem(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "Item not found");

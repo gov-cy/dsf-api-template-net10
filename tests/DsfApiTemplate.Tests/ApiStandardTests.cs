@@ -53,7 +53,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var request = new HttpRequestMessage(HttpMethod.Get, "/healthcheck");
         request.Headers.Add("X-CorrelationID", "abc-123");
 
-        var response = await client.SendAsync(request);
+        var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("abc-123", response.Headers.GetValues("X-CorrelationID").Single());
@@ -64,7 +64,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateHttpsClient(apiKey: null);
 
-        var response = await client.GetAsync("/api/v1/todo-items");
+        var response = await client.GetAsync("/api/v1/todo-items", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         var problem = await ReadProblem(response);
@@ -77,7 +77,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateHttpsClient(ApiFactory.LimitedApiKey);
 
-        var response = await client.GetAsync("/api/v1/todo-items");
+        var response = await client.GetAsync("/api/v1/todo-items", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(ErrorCodes.ApiKeyForbidden, (await ReadProblem(response)).GetProperty("code").GetString());
@@ -88,7 +88,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateHttpsClient();
 
-        var response = await client.GetAsync("/api/v1/todo-items");
+        var response = await client.GetAsync("/api/v1/todo-items", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.True(response.Headers.WwwAuthenticate.Count > 0);
@@ -104,7 +104,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
             AllowAutoRedirect = false
         });
 
-        var response = await client.GetAsync("/api/v1/todo-items");
+        var response = await client.GetAsync("/api/v1/todo-items", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(ErrorCodes.HttpsRequired, (await ReadProblem(response)).GetProperty("code").GetString());
@@ -115,8 +115,8 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateHttpsClient();
 
-        var kebab = await client.PostAsJsonAsync("/api/v1/validations/cy-mobile-number", new { value = "99123456" });
-        var pascal = await client.PostAsJsonAsync("/api/v1/Validations/CyMobileNumber", new { value = "99123456" });
+        var kebab = await client.PostAsJsonAsync("/api/v1/validations/cy-mobile-number", new { value = "99123456" }, cancellationToken: TestContext.Current.CancellationToken);
+        var pascal = await client.PostAsJsonAsync("/api/v1/Validations/CyMobileNumber", new { value = "99123456" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, kebab.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, pascal.StatusCode);
@@ -156,7 +156,7 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = factory.CreateHttpsClient();
 
-        var response = await client.GetAsync("/api/v1/does-not-exist");
+        var response = await client.GetAsync("/api/v1/does-not-exist", TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(ErrorCodes.NotFound, (await ReadProblem(response)).GetProperty("code").GetString());
@@ -189,7 +189,7 @@ public class RateLimitTests(RateLimitedApiFactory factory) : IClassFixture<RateL
         HttpResponseMessage? last = null;
         for (var i = 0; i < 3; i++)
         {
-            last = await client.PostAsJsonAsync("/api/v1/validations/cy-mobile-number", new { value = "99123456" });
+            last = await client.PostAsJsonAsync("/api/v1/validations/cy-mobile-number", new { value = "99123456" }, cancellationToken: TestContext.Current.CancellationToken);
         }
 
         Assert.Equal(HttpStatusCode.TooManyRequests, last!.StatusCode);
@@ -218,10 +218,10 @@ public class CyConnectSwitchTests(CyConnectOffApiFactory factory) : IClassFixtur
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
-        var response = await client.GetAsync("/api/v1/does-not-exist");
+        var response = await client.GetAsync("/api/v1/does-not-exist", TestContext.Current.CancellationToken);
 
         Assert.False(response.Headers.Contains("X-CorrelationID"));
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: TestContext.Current.CancellationToken);
         Assert.False(string.IsNullOrEmpty(problem.GetProperty("correlationId").GetString()));
     }
 
@@ -230,7 +230,7 @@ public class CyConnectSwitchTests(CyConnectOffApiFactory factory) : IClassFixtur
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 
-        var response = await client.PostAsJsonAsync("/api/v1/Validations/email", new { value = "user@example.com" });
+        var response = await client.PostAsJsonAsync("/api/v1/Validations/email", new { value = "user@example.com" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }

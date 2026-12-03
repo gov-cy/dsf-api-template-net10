@@ -69,7 +69,7 @@ public class ContactInfoController(AppDbContext db, ICurrentCaller caller, IPers
         audit.DataProvided("contact-info.write", owner, created ? "created" : "replaced");
         var body = new ContactInfoResponse(info.Email, info.MobileTelephone, info.UpdatedAt);
         return created
-            ? CreatedAtAction(nameof(Get), new { version = HttpContext.GetRequestedApiVersion()?.ToString() ?? "1" }, body)
+            ? CreatedAtAction(nameof(Get), new { version = HttpContext.RequestedApiVersion?.ToString() ?? "1" }, body)
             : Ok(body);
     }
 
