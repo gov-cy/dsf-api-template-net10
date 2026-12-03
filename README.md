@@ -51,9 +51,9 @@ All requests also need the `client-key` header while `ApiKeySettings:Enabled` is
 ### API keys and rate limits (same format as the original template)
 
 ```json
-"ApiKeys": { "client-keys": [ "12345678901234567890123456789000" ] },
+"ApiKeys": { "client-keys": [ "XYZ..." ] },
 "ApiKeyAuthorizations": {
-  "12345678901234567890123456789000": [ "*" ]          // or e.g. "api/v1/todo-items"
+  "XYZ...": [ "*" ]          // or e.g. "api/v1/todo-items"
 },
 "ClientRateLimiting": {
   "ClientIdHeader": "client-key",
