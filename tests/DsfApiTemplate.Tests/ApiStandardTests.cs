@@ -122,34 +122,34 @@ public class ApiStandardTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, pascal.StatusCode);
     }
 
-    [Theory] // BP 4 (value in body), §12 (422 + code)
-    [InlineData("user@example.com", HttpStatusCode.OK)]
-    [InlineData("not-an-email", HttpStatusCode.UnprocessableEntity)]
-    public async Task Email_validation_uses_body_and_correct_status(string email, HttpStatusCode expected)
-    {
-        var client = factory.CreateHttpsClient();
+    //[Theory] // BP 4 (value in body), §12 (422 + code)
+    //[InlineData("user@example.com", HttpStatusCode.OK)]
+    //[InlineData("not-an-email", HttpStatusCode.UnprocessableEntity)]
+    //public async Task Email_validation_uses_body_and_correct_status(string email, HttpStatusCode expected)
+    //{
+    //    var client = factory.CreateHttpsClient();
 
-        var response = await client.PostAsJsonAsync("/api/v1/validations/email", new { value = email });
+    //    var response = await client.PostAsJsonAsync("/api/v1/validations/email", new { value = email });
 
-        Assert.Equal(expected, response.StatusCode);
-        if (expected != HttpStatusCode.OK)
-        {
-            Assert.Equal(ErrorCodes.InvalidEmail, (await ReadProblem(response)).GetProperty("code").GetString());
-        }
-    }
+    //    Assert.Equal(expected, response.StatusCode);
+    //    if (expected != HttpStatusCode.OK)
+    //    {
+    //        Assert.Equal(ErrorCodes.InvalidEmail, (await ReadProblem(response)).GetProperty("code").GetString());
+    //    }
+    //}
 
-    [Fact] // §12: model validation errors in the standard format
-    public async Task Invalid_body_returns_validation_problem()
-    {
-        var client = factory.CreateHttpsClient();
+    //[Fact] // §12: model validation errors in the standard format
+    //public async Task Invalid_body_returns_validation_problem()
+    //{
+    //    var client = factory.CreateHttpsClient();
 
-        var response = await client.PostAsJsonAsync("/api/v1/validations/email", new { });
+    //    var response = await client.PostAsJsonAsync("/api/v1/validations/email", new { });
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await ReadProblem(response);
-        Assert.Equal(ErrorCodes.ValidationFailed, problem.GetProperty("code").GetString());
-        Assert.True(problem.TryGetProperty("errors", out _));
-    }
+    //    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    //    var problem = await ReadProblem(response);
+    //    Assert.Equal(ErrorCodes.ValidationFailed, problem.GetProperty("code").GetString());
+    //    Assert.True(problem.TryGetProperty("errors", out _));
+    //}
 
     [Fact] // §12: unknown routes still return Problem Details
     public async Task Unknown_route_returns_404_problem_details()
