@@ -1,0 +1,25 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DsfApiTemplate", "src\DsfApiTemplate\DsfApiTemplate.csproj", "{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E01}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DsfApiTemplate.Tests", "tests\DsfApiTemplate.Tests\DsfApiTemplate.Tests.csproj", "{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E02}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B1E4C0A-1D2B-4C3E-9F10-0A1B2C3D4E02}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
