@@ -19,8 +19,8 @@ namespace DsfApiTemplate.Controllers;
 [AllowAnonymous] // the backend API key still applies
 [Produces("application/json")]
 [Consumes("application/json")]
-[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
 public class ValidationsController : ApiControllerBase
 {
@@ -62,7 +62,8 @@ public class ValidationsController : ApiControllerBase
 [Produces("application/json")]
 [Consumes("application/json")]
 [ProducesResponseType(typeof(UserFeedbackAccepted), StatusCodes.Status202Accepted)]
-[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+[ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
 public class UserFeedbackController(ICurrentCaller caller, ILogger<UserFeedbackController> logger) : ApiControllerBase
 {

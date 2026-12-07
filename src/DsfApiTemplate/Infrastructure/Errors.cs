@@ -130,6 +130,30 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
     }
 }
 
+/// <summary>
+/// Response for invalid requests detected by model validation (Standard §12, BP 6):
+/// 400 BAD_REQUEST when the body cannot be read (e.g. invalid JSON),
+/// 422 VALIDATION_FAILED when the request is well formed but fails validation.
+/// </summary>
+public static class ValidationResponses
+{
+    public static IActionResult Create(ActionContext context)
+    {
+        var malformed = context.ModelState.Any(e =>
+            e.Key.StartsWith('$') || e.Value!.Errors.Any(x => x.Exception is not null));
+        var status = malformed ? StatusCodes.Status400BadRequest : StatusCodes.Status422UnprocessableEntity;
+        var code = malformed ? ErrorCodes.BadRequest : ErrorCodes.ValidationFailed;
+
+        var factory = context.HttpContext.RequestServices
+            .GetRequiredService<Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory>();
+        var pd = factory.CreateValidationProblemDetails(context.HttpContext, context.ModelState, status);
+        pd.Extensions["code"] = code;
+        pd.Type = ProblemDetailsDefaults.TypePrefix + code.ToLowerInvariant().Replace('_', '-');
+
+        return new ObjectResult(pd) { StatusCode = status, ContentTypes = { "application/problem+json" } };
+    }
+}
+
 /// <summary>Base controller with a helper for business-rule errors in the standard format.</summary>
 public abstract class ApiControllerBase : ControllerBase
 {

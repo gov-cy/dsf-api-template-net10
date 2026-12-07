@@ -43,7 +43,9 @@ public sealed class IdempotentAttribute : Attribute, IAsyncActionFilter
 
         var cache = http.RequestServices.GetRequiredService<IMemoryCache>();
         var caller = CurrentCaller.GetRateLimitPartition(http);
-        var cacheKey = $"idem:{caller}:{http.Request.Path}:{key}";
+        // Include the user, so users of the same application can never receive each other's results.
+        var user = http.RequestServices.GetRequiredService<ICurrentCaller>().UserReference ?? "anonymous";
+        var cacheKey = $"idem:{caller}:{user}:{http.Request.Path}:{key}";
         var requestHash = Hash(JsonSerializer.Serialize(context.ActionArguments));
 
         if (cache.TryGetValue(cacheKey, out Entry? existing) && existing is not null)

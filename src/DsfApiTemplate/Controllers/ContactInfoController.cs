@@ -52,7 +52,8 @@ public class ContactInfoController(AppDbContext db, ICurrentCaller caller, IPers
     [Consumes("application/json")]
     [ProducesResponseType(typeof(ContactInfoResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ContactInfoResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<ContactInfoResponse>> Put(ContactInfoRequest request, CancellationToken ct)
     {
         if (caller.UserReference is not { } owner) return MissingIdentifier();

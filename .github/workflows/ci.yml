@@ -22,7 +22,7 @@ jobs:
       - name: Build
         run: dotnet build --no-restore -c Release
       - name: Test
-        run: dotnet test --no-build -c Release --logger trx
+        run: dotnet test --no-build -c Release
       - name: Check for vulnerable packages (Standard §8)
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt

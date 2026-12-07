@@ -71,13 +71,16 @@ builder.Services.AddRouting(o => o.LowercaseUrls = cyConnect.UseKebabCaseRoutes)
 builder.Services
     .AddControllers(o =>
     {
+        // Validation error keys use the JSON (camelCase) property names, e.g. "dateOfBirth" (Standard §3, §12).
+        o.ModelMetadataDetailsProviders.Add(new Microsoft.AspNetCore.Mvc.ModelBinding.Metadata.SystemTextJsonValidationMetadataProvider());
         if (cyConnect.UseKebabCaseRoutes)
         {
             // CY Connect URI naming: [controller] => kebab-case, e.g. TodoItemsController => todo-items
             o.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseParameterTransformer()));
         }
     })
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = ValidationResponses.Create);
 
 // ---------------------------------------------------------------------------
 // Versioning: major version in the URI path (Standard §11, CY Connect Versioning)
@@ -109,6 +112,16 @@ if (audiences.Length == 0 || audiences.Any(a => string.IsNullOrWhiteSpace(a) || 
         "Authentication:Audiences is not configured. Set the audience(s) of the access tokens this API accepts.");
 }
 var requiredScope = builder.Configuration["Authentication:RequiredScope"] ?? "dsf.submission";
+
+// Refuse to start outside Development with the example API keys from appsettings.json (Standard §6).
+string[] exampleApiKeys = ["12345678901234567890123456789000", "B1234567890123456789012345678900"];
+var configuredApiKeys = builder.Configuration.GetSection("ApiKeys:client-keys").Get<string[]>() ?? [];
+if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing")
+    && configuredApiKeys.Intersect(exampleApiKeys).Any())
+{
+    throw new InvalidOperationException(
+        "The example API keys from appsettings.json must be replaced (environment variables or a secrets manager) outside Development.");
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -185,9 +198,9 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
     app.UseSwaggerUI(o => o.SwaggerEndpoint("/swagger/v1/swagger.json", "DSF API Template v1"));
 }
 
+app.UseMiddleware<ClientRateLimitMiddleware>();   // §13: "ClientRateLimiting" settings, 429 + Retry-After (before the key check, so invalid keys are limited too)
 app.UseMiddleware<ApiKeyMiddleware>();             // §6: "ApiKeys" / "ApiKeyAuthorizations" settings
 app.UseAuthentication();
-app.UseMiddleware<ClientRateLimitMiddleware>();   // §13: "ClientRateLimiting" settings, 429 + Retry-After
 app.UseAuthorization();
 
 app.MapHealthChecks(HealthCheckPaths.Health).AllowAnonymous();

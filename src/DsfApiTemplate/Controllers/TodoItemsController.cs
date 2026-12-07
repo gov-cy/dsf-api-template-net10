@@ -28,7 +28,8 @@ public class TodoItemsController(AppDbContext db, ICurrentCaller caller) : ApiCo
     /// <summary>List the signed-in user's items (paged).</summary>
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<TodoItemResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<PagedResponse<TodoItemResponse>>> List([FromQuery] PagingQuery paging, CancellationToken ct)
     {
         if (caller.UserReference is not { } owner) return MissingIdentifier();
@@ -68,8 +69,8 @@ public class TodoItemsController(AppDbContext db, ICurrentCaller caller) : ApiCo
     [Idempotent]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(TodoItemResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<TodoItemResponse>> Create(TodoItemRequest request, CancellationToken ct)
     {
         if (caller.UserReference is not { } owner) return MissingIdentifier();
@@ -86,7 +87,8 @@ public class TodoItemsController(AppDbContext db, ICurrentCaller caller) : ApiCo
     [HttpPut("{id:guid}")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(TodoItemResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status412PreconditionFailed)]
     public async Task<ActionResult<TodoItemResponse>> Replace(Guid id, TodoItemRequest request,
