@@ -150,19 +150,19 @@ public static class ValidationResponses
         pd.Extensions["code"] = code;
         pd.Type = ProblemDetailsDefaults.TypePrefix + code.ToLowerInvariant().Replace('_', '-');
 
-        return new ObjectResult(pd) { StatusCode = status, ContentTypes = { "application/problem+json" } };
+        return new JsonResult(pd) { StatusCode = status, ContentType = "application/problem+json" };
     }
 }
 
 /// <summary>Base controller with a helper for business-rule errors in the standard format.</summary>
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected ObjectResult ApiProblem(int status, string code, string title, string? detail = null)
+    protected JsonResult ApiProblem(int status, string code, string title, string? detail = null)
     {
         var pd = ProblemDetailsFactory.CreateProblemDetails(HttpContext, status, title, detail: detail);
         pd.Extensions["code"] = code;
         pd.Type = ProblemDetailsDefaults.TypePrefix + code.ToLowerInvariant().Replace('_', '-');
         pd.Extensions["correlationId"] = HttpContext.TraceIdentifier;
-        return new ObjectResult(pd) { StatusCode = status, ContentTypes = { "application/problem+json" } };
+        return new JsonResult(pd) { StatusCode = status, ContentType = "application/problem+json" };
     }
 }

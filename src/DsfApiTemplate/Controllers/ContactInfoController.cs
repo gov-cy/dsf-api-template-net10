@@ -74,7 +74,7 @@ public class ContactInfoController(AppDbContext db, ICurrentCaller caller, IPers
             : Ok(body);
     }
 
-    private ObjectResult MissingIdentifier() =>
+    private JsonResult MissingIdentifier() =>
         ApiProblem(StatusCodes.Status403Forbidden, ErrorCodes.IdentifierMissing,
             "User identifier missing", "The access token does not contain a user identifier.");
 }

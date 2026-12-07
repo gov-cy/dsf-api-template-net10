@@ -67,11 +67,11 @@ public sealed class IdempotentAttribute : Attribute, IAsyncActionFilter
     private static string Hash(string value) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-    private static ObjectResult Problem(HttpContext http, int status, string code, string title, string detail)
+    private static JsonResult Problem(HttpContext http, int status, string code, string title, string detail)
     {
         var pd = new ProblemDetails { Status = status, Title = title, Detail = detail };
         pd.Extensions["code"] = code;
         ProblemDetailsDefaults.Customize(new ProblemDetailsContext { HttpContext = http, ProblemDetails = pd });
-        return new ObjectResult(pd) { StatusCode = status, ContentTypes = { "application/problem+json" } };
+        return new JsonResult(pd) { StatusCode = status, ContentType = "application/problem+json" };
     }
 }

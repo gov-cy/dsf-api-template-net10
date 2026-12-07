@@ -134,10 +134,10 @@ public class TodoItemsController(AppDbContext db, ICurrentCaller caller) : ApiCo
 
     private string RequestedVersion() => HttpContext.RequestedApiVersion?.ToString() ?? "1";
 
-    private ObjectResult NotFoundProblem() =>
+    private JsonResult NotFoundProblem() =>
         ApiProblem(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "Item not found");
 
-    private ObjectResult MissingIdentifier() =>
+    private JsonResult MissingIdentifier() =>
         ApiProblem(StatusCodes.Status403Forbidden, ErrorCodes.IdentifierMissing,
             "User identifier missing", "The access token does not contain a user identifier.");
 }
